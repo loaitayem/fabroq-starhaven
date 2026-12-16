@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b1031">
 <meta name="description" content="Pick a tower, give it a star and watch the harbour grow. Add your own idea and vote together on one screen.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Starhaven · Fabroq">
+<meta property="og:title" content="Starhaven · Which rooftop gets your star?">
 <meta property="og:description" content="I built a harbour where every vote makes a tower taller. Add an idea and try it on one shared screen.">
 <meta property="og:url" content="https://loaitayem.github.io/fabroq-starhaven/">
 <meta property="og:image" content="https://loaitayem.github.io/fabroq-starhaven/preview.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="800">
 <meta name="twitter:card" content="summary_large_image">
-<title>Starhaven · Fabroq</title>
+<title>Starhaven · Which rooftop gets your star?</title>
 <style>
 *{box-sizing:border-box}
 :root{font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#faf8ff;background:#0b1031;color-scheme:dark;--gold:#ffdb73;--dim:#b7bfe5;--line:#a9baff40}
@@ -101,6 +101,16 @@ form p{color:var(--dim);font-size:14px}
  @keyframes bob{to{transform:translateY(-5px)}} @keyframes shine{to{opacity:.36}}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.intro{font:italic bold clamp(19px,2vw,27px)/1.2 Georgia,serif;color:#ffe6a3;margin-top:16px}
+.picks{display:flex;align-self:flex-start;gap:10px;margin-top:10px}
+.picks button{border-radius:24px;padding:0 16px;min-height:44px;gap:7px}
+.picks svg{width:24px}
+.picks [aria-pressed=true]{background:#334779;border-color:#ffda79;box-shadow:inset 0 0 0 1px #ffda79}
+#vote{padding:0 18px;white-space:nowrap}
+@media(max-width:820px){.picks{align-self:center}#vote{font-size:16px;padding:0 6px;gap:4px}.intro{margin-top:18px}}
+@media(max-height:680px) and (max-width:820px){
+ main{min-height:max(100svh,540px);padding:9px 12px}.intro{margin-top:10px;font-size:17px} .brand h1{font-size:21px}.picks{margin-top:6px}.panel{padding:11px 13px;gap:9px}footer{gap:7px}.stepper{top:10px;right:11px}#title{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -119,13 +129,17 @@ form p{color:var(--dim);font-size:14px}
 <button class="primary" id="add" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Add<span class="optional"> idea</span></span></button>
 </nav>
 </header>
-<p class="intro">Pick a tower. Give it a star to make it grow.</p>
+<p class="intro">Which tower should grow tonight?</p>
+<div class="picks" role="group" aria-label="Choose a tower to preview">
+<button data-pick="6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27V15Q17 3 30 4Q30 17 16 17Q4 18 3 7Q16 7 16 17" fill="#79edcb" stroke="#79edcb" stroke-width="2"/><path fill="#c4ff9a" d="M7 22h18l-3 8H10z"/></svg>Gardens</button>
+<button data-pick="0"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffc1ed" d="M2 10V4L30 0v6zM2 11h28v18H2z"/><path fill="#372463" d="M13 14v12l10-6zM7 4l4-1 4 6-4 1zm11-2h4l4 5-4 1z"/></svg>Cinema</button>
+</div><p class="sr">Pick any building. A vote makes it taller.</p>
 <footer>
 <section class="panel" aria-label="Selected idea">
 <div class="details"><div class="meta"><i class="dot"></i><span id="category"></span></div>
 <div class="line"><h2 id="title" dir="auto"></h2></div><p id="desc"></p></div>
 <div class="action"><div class="score"><svg class="icon" viewBox="0 0 24 24"><use href="#star"/></svg><span id="count"></span><span id="unit"></span></div>
-<button id="vote" class="gold"><svg class="icon" viewBox="0 0 24 24"><use href="#star"/></svg>Vote</button></div>
+<button id="vote" class="gold"><svg class="icon" viewBox="0 0 24 24"><use href="#star"/></svg>Give a star</button></div>
 <div class="stepper"><button id="prev" aria-label="Previous idea"><svg class="icon" viewBox="0 0 24 24" style="transform:rotate(180deg)"><use href="#chev"/></svg></button><button id="next" aria-label="Next idea"><svg class="icon" viewBox="0 0 24 24"><use href="#chev"/></svg></button></div>
 </section>
 <p id="storage">Example votes · Saved on this device</p>
@@ -443,15 +457,17 @@ function update(rebuild=true){
  $('desc').textContent=desc;
  $('total').textContent=ideas.length;
  $('live').textContent=name+', '+votes+' '+$('unit').textContent;
- $('vote').setAttribute('aria-label','Vote for '+name);
+ $('vote').setAttribute('aria-label','Give a star to '+name+' · Vote for this tower')
+ for(const b of document.querySelectorAll('[data-pick]'))b.setAttribute('aria-pressed',+b.dataset.pick===selected)
+
  fit();if(rebuild)scene();else highlight();
 }
 function fit(){
- const headerEnd=document.querySelector('.intro').getBoundingClientRect().bottom+scrollY;
+ const headerEnd=document.querySelector('.picks').getBoundingClientRect().bottom+scrollY;
  const footerStart=document.querySelector('footer').getBoundingClientRect().top+scrollY;
  const gap=innerWidth<=820?headerEnd+6:Math.max(52,headerEnd-45);
  city.style.top=gap+'px';
- city.style.height=Math.max(230,footerStart-gap-1)+'px';
+ city.style.height=Math.max(120,footerStart-gap-1)+'px';
 }
 function choose(i,focus=false,rebuild=false){
  selected=(i+ideas.length)%ideas.length;
@@ -469,6 +485,7 @@ city.addEventListener('keydown',e=>{
   if(d)choose(selected+d,true);else $('vote').focus();
  }
 });
+for(const b of document.querySelectorAll('[data-pick]'))b.onclick=()=>choose(+b.dataset.pick)
 $('prev').onclick=()=>choose(selected-1);
 $('next').onclick=()=>choose(selected+1);
 $('vote').onclick=()=>{
