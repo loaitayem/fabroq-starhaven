@@ -18,3 +18,5 @@ I made a neighbourhood where a vote adds height to a building. Pick a tower or c
 This is a shared-screen activity. The page stores changes in this browser when local storage is available. Different browsers don't share votes. A link opens the demo on the other device, without sending your ideas. Open a fresh private window for a separate session. Avoid entering private details on a shared computer.
 
 For offline use, save just `index.html` and open it in a browser. Storage for local files depends on the browser.
+
+© 2026 FABROQ LLC. All rights reserved. [Terms of use](https://loaitayem.github.io/fabroq-free-tools/terms/)
